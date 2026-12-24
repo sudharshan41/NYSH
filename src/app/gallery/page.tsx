@@ -16,6 +16,14 @@ import { ChevronLeft, ChevronRight, X, PlayCircle } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 const galleryData = {
+  '2026': [
+  'IMG-20260914-WA0161.jpg',
+  'IMG-20260914-WA0164.jpg',
+  'IMG-20260927-WA0072.jpg',
+  'IMG_20260914_204017714_HDR.jpg.jpeg',
+  'Picsart_26-09-14_21-40-44-609.jpg.jpeg',
+  'WhatsApp Image 2026-12-19 at 12.31.25 PM.jpeg',
+],
   '2025': ['11.jpg', '12.jpg', '13.jpg', '14.jpg', '15.jpg', 'grouppic.jpeg'],
   '2024': ['1.1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg'],
   '2023': ['1.jpg', '2.1.jpg', '3.jpg'],
@@ -61,7 +69,7 @@ const galleryData = {
   ],
 };
 
-const years = ['2025', '2024', '2023', '2022', 'Previous Year', 'Videos'];
+const years = ['2026','2025', '2024', '2023', '2022', 'Previous Year', 'Videos'];
 
 type VideoItem = {
   thumbnail: string;
