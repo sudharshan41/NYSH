@@ -6,6 +6,23 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
+import { CinematicIntro } from '@/components/cinematic-intro';
+
+const introPreflight = `(function () {
+  var root = document.documentElement;
+  try {
+    var shouldPlay = window.location.pathname === "/" &&
+      window.sessionStorage.getItem("nysh-intro-seen") !== "seen";
+    if (shouldPlay) {
+      window.sessionStorage.setItem("nysh-intro-seen", "playing");
+      root.dataset.nyshIntro = "pending";
+      return;
+    }
+    root.dataset.nyshIntro = "complete";
+  } catch {
+    root.dataset.nyshIntro = "unavailable";
+  }
+})();`;
 
 export const metadata: Metadata = {
   title: 'NYSH',
@@ -23,6 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: introPreflight }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
@@ -36,8 +54,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <CinematicIntro />
           <Header />
-          <main className="flex-grow">{children}</main>
+          <main className="nysh-app-main flex-grow">{children}</main>
           <Footer />
           <Toaster />
         </ThemeProvider>

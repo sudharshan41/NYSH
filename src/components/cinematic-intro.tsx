@@ -1,182 +1,196 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CinematicScene } from "@/components/cinematic-scene";
 
-const introStorageKey = "nysh-intro-seen";
-const introDuration = 14200;
+const reducedIntroDuration = 1400;
 
-const particles = Array.from({ length: 24 }, (_, index) => ({
-  left: `${(index * 47 + 13) % 100}%`,
-  top: `${(index * 31 + 9) % 100}%`,
-  delay: `${(index % 8) * -0.7}s`,
-}));
+function saveIntroSessionState(value: "playing" | "seen") {
+  try {
+    window.sessionStorage.setItem("nysh-intro-seen", value);
+  } catch (error) {
+    console.error("Unable to save NYSH intro session state.", error);
+  }
+}
 
-function ExtrudedWord({
-  text,
-  className,
-  stagger = 110,
-  delayStart = 0,
-}: {
-  text: string;
-  className: string;
-  stagger?: number;
-  delayStart?: number;
-}) {
+function ReducedMotionStage() {
   return (
-    <span className={className} aria-hidden="true">
-      {Array.from(text).map((letter, index) => (
-        <span
-          className="nysh-intro__letter"
-          key={`${letter}-${index}`}
-          style={{ animationDelay: `${delayStart + index * stagger}ms` }}
-        >
-          {Array.from({ length: 9 }, (_, depth) => (
-            <span
-              className="nysh-intro__letter-side"
-              key={depth}
-              style={{ transform: `translateZ(${-depth * 2}px)` }}
-            >
-              {letter}
-            </span>
-          ))}
-          <span className="nysh-intro__letter-face">{letter}</span>
-        </span>
-      ))}
-    </span>
+    <div className="nysh-intro__reduced" aria-hidden="true">
+      <div className="nysh-intro__reduced-content">
+        <p>NETAJI YUVA SENE · HOLUR</p>
+        <h1>
+          <span>NYSH</span>
+          <span>COMMUNITY</span>
+        </h1>
+        <div className="nysh-intro__reduced-portrait">
+          <Image
+            src="/IMAGES/e109b1f6-74dd-478c-be3b-8b367ee73e4c_compressed_52.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 600px) 46vw, 240px"
+          />
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function CinematicIntro() {
+  const pathname = usePathname();
   const [status, setStatus] = useState<"checking" | "playing" | "leaving" | "complete">("checking");
   const [run, setRun] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const initialized = useRef(false);
+  const [reducedRun, setReducedRun] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [portraitWaiting, setPortraitWaiting] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
   const skipButton = useRef<HTMLButtonElement>(null);
+  const statusRef = useRef(status);
+  statusRef.current = status;
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setReducedMotion(prefersReducedMotion);
-    let alreadySeen = true;
-
-    try {
-      alreadySeen = window.sessionStorage.getItem(introStorageKey) === "seen";
-    } catch {
-      alreadySeen = true;
-    }
-
-    if (prefersReducedMotion || alreadySeen) {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const completeIntro = () => {
+      document.documentElement.dataset.nyshIntro = "complete";
+      statusRef.current = "complete";
       setStatus("complete");
-      return;
+    };
+    const startIntro = document.documentElement.dataset.nyshIntro === "pending";
+
+    setReducedMotion(motionQuery.matches);
+    setReducedRun(motionQuery.matches);
+    if (startIntro && pathname === "/") {
+      setStatus("playing");
+    } else {
+      completeIntro();
     }
 
-    try {
-      window.sessionStorage.setItem(introStorageKey, "seen");
-    } catch {
-      // Keep the intro available for this visit when session storage is disabled.
-    }
-    setStatus("playing");
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      setReducedMotion(event.matches);
+      if (event.matches) completeIntro();
+    };
+    motionQuery.addEventListener("change", onMotionPreferenceChange);
+    return () => motionQuery.removeEventListener("change", onMotionPreferenceChange);
+  }, [pathname]);
+
+  useEffect(() => {
+    const updateVisibility = () => setPageVisible(document.visibilityState === "visible");
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
   }, []);
 
   useEffect(() => {
     if (status !== "playing") return;
 
     skipButton.current?.focus();
-    const timeout = window.setTimeout(() => setStatus("leaving"), introDuration);
+    if (!reducedRun) return;
+    const timeout = window.setTimeout(() => {
+      saveIntroSessionState("seen");
+      document.documentElement.dataset.nyshIntro = "revealing";
+      statusRef.current = "leaving";
+      setStatus("leaving");
+    }, reducedIntroDuration);
     return () => window.clearTimeout(timeout);
-  }, [status, run]);
+  }, [status, run, reducedRun]);
 
   useEffect(() => {
     if (status !== "leaving") return;
 
-    const timeout = window.setTimeout(() => setStatus("complete"), 850);
+    const timeout = window.setTimeout(() => {
+      document.documentElement.dataset.nyshIntro = "complete";
+      statusRef.current = "complete";
+      setStatus("complete");
+    }, reducedRun ? 1 : 850);
     return () => window.clearTimeout(timeout);
-  }, [status]);
+  }, [status, reducedRun]);
 
-  const skipIntro = () => setStatus("leaving");
+  useEffect(() => {
+    if (pathname !== "/" && status === "playing") {
+      document.documentElement.dataset.nyshIntro = "complete";
+      statusRef.current = "complete";
+      setStatus("complete");
+    }
+  }, [pathname, status]);
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true);
+  }, []);
+
+  const handlePortraitWait = useCallback((waiting: boolean) => {
+    setPortraitWaiting(waiting);
+  }, []);
+
+  const handleSceneComplete = useCallback(() => {
+    if (statusRef.current !== "playing") return;
+    saveIntroSessionState("seen");
+    document.documentElement.dataset.nyshIntro = "revealing";
+    statusRef.current = "leaving";
+    setStatus("leaving");
+  }, []);
+
+  const skipIntro = () => {
+    saveIntroSessionState("seen");
+    document.documentElement.dataset.nyshIntro = "complete";
+    statusRef.current = "complete";
+    setStatus("complete");
+  };
 
   const replayIntro = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion || pathname !== "/") return;
 
-    try {
-      window.sessionStorage.setItem(introStorageKey, "seen");
-    } catch {
-      // Replay remains available for the current page when storage is disabled.
-    }
+    saveIntroSessionState("playing");
+    document.documentElement.dataset.nyshIntro = "pending";
+    statusRef.current = "playing";
+    setReducedRun(false);
+    setSceneReady(false);
+    setPortraitWaiting(false);
     setRun((current) => current + 1);
     setStatus("playing");
   };
 
+  const isActive = status === "playing" || status === "leaving";
+  const isPlaying = status === "playing";
+
   return (
     <>
-      {status === "playing" || status === "leaving" ? (
-        <div
-          className={`nysh-intro${status === "leaving" ? " is-leaving" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="NYSH cinematic introduction"
-          key={run}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") skipIntro();
-            if (event.key === "Tab") {
-              event.preventDefault();
-              skipButton.current?.focus();
-            }
-          }}
-        >
-          <div className="nysh-intro__atmosphere" aria-hidden="true" />
-          <div className="nysh-intro__light" aria-hidden="true" />
-          <div className="nysh-intro__particles" aria-hidden="true">
-            {particles.map((particle, index) => (
-              <i
-                className="nysh-intro__particle"
-                key={index}
-                style={{
-                  left: particle.left,
-                  top: particle.top,
-                  animationDelay: particle.delay,
-                }}
-              />
-            ))}
-          </div>
-          <div className="nysh-intro__static" aria-hidden="true" />
+      <div
+        className={`nysh-intro${status === "playing" ? " is-playing" : ""}${status === "leaving" ? " is-leaving" : ""}${sceneReady ? " is-scene-ready" : ""}${portraitWaiting ? " is-portrait-waiting" : ""}${!pageVisible ? " is-paused" : ""}`}
+        data-intro-status={status}
+        role={isPlaying ? "dialog" : undefined}
+        aria-modal={isPlaying ? true : undefined}
+        aria-hidden={!isPlaying}
+        aria-label={isPlaying ? "NYSH cinematic introduction" : undefined}
+        key={run}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && isPlaying) skipIntro();
+          if (event.key === "Tab" && isPlaying) {
+            event.preventDefault();
+            skipButton.current?.focus();
+          }
+        }}
+      >
+        <div className="nysh-intro__beam" aria-hidden="true" />
+        <div className="nysh-intro__point" aria-hidden="true" />
+        <div className="nysh-intro__noise" aria-hidden="true" />
+        {isActive && reducedRun ? <ReducedMotionStage /> : null}
+        {isActive && !reducedRun ? (
+          <CinematicScene
+            run={run}
+            onReady={handleSceneReady}
+            onPortraitWait={handlePortraitWait}
+            onComplete={handleSceneComplete}
+          />
+        ) : null}
+        <span className="nysh-intro__identity" aria-hidden="true">
+          NYSH · NETAJI YUVA SENE · HOLUR
+        </span>
 
-          <div className="nysh-intro__stage" aria-hidden="true">
-            <div className="nysh-intro__initial">
-              <ExtrudedWord text="NYSH" className="nysh-intro__nysh-word" />
-              <span className="nysh-intro__rule" />
-              <span className="nysh-intro__caption">A COMMUNITY BUILT ON COURAGE</span>
-            </div>
-
-            <div className="nysh-intro__portrait">
-              <Image
-                src="/IMAGES/e109b1f6-74dd-478c-be3b-8b367ee73e4c_compressed_52.jpg"
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 700px) 90vw, 48vw"
-                className="nysh-intro__portrait-image"
-              />
-            </div>
-
-            <div className="nysh-intro__community">
-              <span className="nysh-intro__eyebrow">UNITED IN PURPOSE · HOLUR, KARNATAKA</span>
-              <ExtrudedWord
-                text="COMMUNITY"
-                className="nysh-intro__community-word"
-                stagger={55}
-                delayStart={5000}
-              />
-              <span className="nysh-intro__tribute">IN THE SPIRIT OF NETAJI SUBHAS CHANDRA BOSE</span>
-            </div>
-
-            <span className="nysh-intro__signature">NETAJI YUVA SENE · EST. 2018</span>
-          </div>
-
+        {isPlaying ? (
           <button
             className="nysh-intro__skip"
             onClick={skipIntro}
@@ -185,10 +199,10 @@ export function CinematicIntro() {
           >
             Skip intro <span aria-hidden="true">↗</span>
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
-      {status === "complete" && !reducedMotion ? (
+      {status === "complete" && pathname === "/" && !reducedMotion ? (
         <button
           className="nysh-replay"
           onClick={replayIntro}
