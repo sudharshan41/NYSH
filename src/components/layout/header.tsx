@@ -28,8 +28,10 @@ export function Header() {
           <Link
             href={link.href}
             className={cn(
-              'transition-colors hover:text-primary',
-              pathname === link.href ? 'text-primary font-bold' : 'text-muted-foreground'
+              'transition-colors hover:text-amber-700 dark:hover:text-amber-300',
+              pathname === link.href
+                ? 'font-semibold text-amber-700 dark:text-amber-300'
+                : 'text-muted-foreground'
             )}
             onClick={() => setIsOpen(false)}
           >
@@ -41,22 +43,22 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
+    <header className="nysh-header sticky top-0 z-50 w-full border-b border-slate-200/70 bg-white/90 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/90">
+      <div className="container flex h-[4.5rem] items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2 group">
-          <div className="relative h-8 w-8 overflow-hidden rounded-full transition-all duration-700 ease-in-out group-hover:rotate-[360deg] group-hover:scale-125 shadow-sm group-hover:shadow-lg border border-transparent group-hover:border-primary/20">
+          <div className="relative h-9 w-9 overflow-hidden rounded-full border border-amber-600/30 shadow-sm transition-transform duration-500 group-hover:rotate-6 group-hover:scale-105">
             <Image
               src="/logo11.png"
               alt="NYSH Logo"
-              width={32}
-              height={32}
+              width={36}
+              height={36}
               className="h-full w-full object-cover"
             />
           </div>
-          <span className="font-bold font-headline text-xl tracking-tight transition-colors group-hover:text-primary">NYSH</span>
+          <span className="font-bold font-headline text-xl tracking-[0.12em] transition-colors group-hover:text-accent">NYSH</span>
         </Link>
         <div className="hidden flex-1 items-center justify-end space-x-2 md:flex">
-          <nav className="flex items-center space-x-2">
+          <nav className="flex items-center space-x-1">
             <NavItems />
           </nav>
           <ThemeToggle />

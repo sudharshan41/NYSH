@@ -1,0 +1,637 @@
+.nysh-home {
+  color: hsl(var(--foreground));
+}
+
+.nysh-home__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem clamp(3rem, 7vw, 5rem);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 17%, rgba(181, 151, 105, 0.1), transparent 36%),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--secondary) / 0.55));
+}
+
+.dark .nysh-home__hero {
+  background:
+    radial-gradient(ellipse at 50% 17%, rgba(181, 151, 105, 0.12), transparent 38%),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--card)));
+}
+
+.nysh-home__hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+}
+
+.nysh-home__hero-content {
+  display: flex;
+  width: min(100%, 790px);
+  flex-direction: column;
+  align-items: center;
+  margin-inline: auto;
+}
+
+.nysh-home__eyebrow {
+  margin: 0 0 2.4rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.23em;
+}
+
+.nysh-home__hero .coin-container {
+  width: 158px;
+  height: 158px;
+  margin-bottom: 0.25rem;
+  filter: drop-shadow(0 13px 22px rgba(13, 27, 44, 0.22));
+}
+
+.nysh-home__title {
+  max-width: 760px;
+  margin: 2rem 0 0;
+  font-family: "Playfair Display", "Noto Sans Kannada", Georgia, serif;
+  font-size: clamp(2rem, 5.3vw, 3.65rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+}
+
+.nysh-home__intro {
+  max-width: 590px;
+  margin: 1.1rem 0 0;
+  color: hsl(var(--muted-foreground));
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  line-height: 1.75;
+}
+
+.nysh-home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.8rem;
+}
+
+.nysh-home__actions > a {
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.nysh-home__actions > a:hover {
+  transform: translateY(-2px);
+}
+
+.nysh-home__community {
+  width: min(100% - 2.5rem, 1100px);
+  margin: 0 auto;
+  padding-block: 0.5rem 2.6rem;
+}
+
+.nysh-home__community-photo {
+  position: relative;
+  height: clamp(190px, 30vw, 340px);
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--muted));
+  box-shadow: 0 18px 48px rgba(13, 27, 44, 0.12);
+}
+
+.nysh-home__group-image {
+  object-fit: cover;
+  object-position: center 61%;
+}
+
+.nysh-home__community-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0.15rem 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.nysh-header {
+  background-color: hsl(var(--background) / 0.94);
+}
+
+footer {
+  border-color: hsl(var(--border));
+  background: hsl(var(--background));
+}
+
+.nysh-replay {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 0.82rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  color: hsl(var(--foreground));
+  background: hsl(var(--background) / 0.94);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(8, 17, 28, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+.nysh-replay:hover {
+  border-color: hsl(var(--accent));
+  color: hsl(var(--primary));
+}
+
+.nysh-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  color: #f5f0e5;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(28, 43, 59, 0.83), transparent 53%),
+    linear-gradient(135deg, #080d14 0%, #111a24 52%, #080d14 100%);
+  perspective: 1100px;
+  transition: opacity 850ms cubic-bezier(0.55, 0, 0.25, 1), visibility 850ms;
+}
+
+.nysh-intro.is-leaving {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nysh-intro__atmosphere {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.6;
+  background:
+    radial-gradient(ellipse at 48% 50%, rgba(213, 176, 119, 0.12), transparent 28%),
+    radial-gradient(ellipse at 80% 56%, rgba(75, 105, 129, 0.14), transparent 40%);
+  animation: nysh-atmosphere 15s ease-in-out both;
+}
+
+.nysh-intro__light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.2rem;
+  height: 0.2rem;
+  border-radius: 50%;
+  background: #fff3d4;
+  box-shadow: 0 0 12px 4px rgba(246, 216, 162, 0.84), 0 0 65px 18px rgba(216, 161, 91, 0.5);
+  transform: translate(-50%, -50%);
+  animation: nysh-light 3s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+
+.nysh-intro__particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.nysh-intro__particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(239, 202, 143, 0.82);
+  box-shadow: 0 0 9px rgba(239, 202, 143, 0.72);
+  animation: nysh-drift 5.4s ease-in-out infinite;
+}
+
+.nysh-intro__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: nysh-camera 15s ease-in-out both;
+}
+
+.nysh-intro__initial,
+.nysh-intro__community {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform-style: preserve-3d;
+}
+
+.nysh-intro__initial {
+  top: 50%;
+  left: 50%;
+  animation: nysh-wordmark 4.8s cubic-bezier(0.2, 0.7, 0.2, 1) 1.8s both;
+}
+
+.nysh-intro__nysh-word,
+.nysh-intro__community-word {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  transform-style: preserve-3d;
+}
+
+.nysh-intro__nysh-word {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(5.5rem, 22vw, 17rem);
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 0.9;
+}
+
+.nysh-intro__letter {
+  position: relative;
+  display: inline-grid;
+  transform-style: preserve-3d;
+  opacity: 0;
+  animation: nysh-letter 4s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+}
+
+.nysh-intro__letter-side,
+.nysh-intro__letter-face {
+  grid-area: 1 / 1;
+  display: block;
+  color: #8c7655;
+  background: linear-gradient(110deg, #654f36 0%, #ddc291 40%, #8b744f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nysh-intro__letter-face {
+  position: relative;
+  z-index: 1;
+  color: #efe0c1;
+  background: linear-gradient(125deg, #fff4d9 4%, #ddc291 34%, #f9e9c7 54%, #aa8a5c 91%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 1px rgba(255, 255, 255, 0.18), 0 16px 38px rgba(230, 182, 109, 0.18);
+}
+
+.nysh-intro__rule {
+  width: 0;
+  height: 1px;
+  margin-top: clamp(1rem, 3vw, 2.5rem);
+  background: linear-gradient(90deg, transparent, #d6ad70, transparent);
+  animation: nysh-rule 1.3s ease-out 2.8s both;
+}
+
+.nysh-intro__caption,
+.nysh-intro__eyebrow,
+.nysh-intro__tribute,
+.nysh-intro__signature {
+  color: rgba(233, 219, 194, 0.72);
+  font-size: clamp(0.55rem, 1vw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+}
+
+.nysh-intro__caption {
+  margin-top: 1rem;
+  opacity: 0;
+  animation: nysh-caption 1.4s ease-out 2.8s both;
+}
+
+.nysh-intro__portrait {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  width: min(49vw, 650px);
+  height: 80%;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(50px, 12px, -150px) rotateY(-7deg) scale(0.98);
+  transform-style: preserve-3d;
+  animation: nysh-portrait 6.3s cubic-bezier(0.2, 0.65, 0.3, 1) 8s both;
+}
+
+.nysh-intro__portrait::before,
+.nysh-intro__portrait::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.nysh-intro__portrait::before {
+  background:
+    linear-gradient(90deg, #0d141d 0%, rgba(13, 20, 29, 0.12) 48%, transparent 85%),
+    linear-gradient(0deg, #0d141d 0%, transparent 42%, rgba(13, 20, 29, 0.15) 100%);
+}
+
+.nysh-intro__portrait::after {
+  border: 1px solid rgba(227, 204, 165, 0.3);
+  box-shadow: inset 0 0 90px rgba(8, 13, 20, 0.42);
+}
+
+.nysh-intro__portrait-image {
+  object-fit: cover;
+  object-position: 50% 35%;
+  filter: grayscale(1) contrast(1.08) brightness(0.9);
+  mix-blend-mode: screen;
+  transform: scale(1.05);
+}
+
+.nysh-intro__community {
+  top: 54%;
+  left: 8%;
+  justify-items: start;
+  opacity: 0;
+  animation: nysh-community 8.8s cubic-bezier(0.2, 0.65, 0.3, 1) 5s both;
+}
+
+.nysh-intro__eyebrow {
+  margin-bottom: 0.9rem;
+  color: #d8b77e;
+  font-size: clamp(0.49rem, 0.8vw, 0.64rem);
+}
+
+.nysh-intro__community-word {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2.4rem, 9.5vw, 8.3rem);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1;
+}
+
+.nysh-intro__community .nysh-intro__letter {
+  animation-duration: 8s;
+}
+
+.nysh-intro__tribute {
+  margin-top: 1rem;
+  font-size: clamp(0.45rem, 0.72vw, 0.6rem);
+  letter-spacing: 0.17em;
+}
+
+.nysh-intro__signature {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: nysh-signature 4s ease-out 9.5s both;
+  font-size: 0.57rem;
+}
+
+.nysh-intro__static {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 3px,
+    rgba(217, 192, 150, 0.18) 4px,
+    transparent 5px
+  );
+  animation: nysh-glitch 1.2s steps(2, end) 7.3s both;
+}
+
+.nysh-intro__skip {
+  position: absolute;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: max(1.25rem, env(safe-area-inset-right));
+  z-index: 2;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(235, 219, 191, 0.3);
+  border-radius: calc(var(--radius) - 2px);
+  color: rgba(245, 240, 229, 0.88);
+  background: rgba(12, 19, 28, 0.52);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+.nysh-intro__skip:hover,
+.nysh-intro__skip:focus-visible {
+  border-color: #d6ad70;
+  color: #fff;
+  outline: none;
+}
+
+@keyframes nysh-atmosphere {
+  0% { opacity: 0.12; transform: scale(0.85); }
+  30% { opacity: 0.72; transform: scale(1.03); }
+  100% { opacity: 0.56; transform: scale(1.08); }
+}
+
+@keyframes nysh-light {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(42); }
+}
+
+@keyframes nysh-drift {
+  0%, 100% { opacity: 0.12; transform: translate3d(0, 8px, 0) scale(0.7); }
+  45% { opacity: 0.8; transform: translate3d(10px, -22px, 0) scale(1.2); }
+}
+
+@keyframes nysh-camera {
+  0% { transform: scale(0.99) rotateX(1deg); }
+  45% { transform: scale(1.03) rotateX(0deg); }
+  100% { transform: scale(1.01) rotateX(0deg); }
+}
+
+@keyframes nysh-wordmark {
+  0%, 5% { opacity: 0; transform: translate(-50%, -42%) scale(0.82) rotateX(16deg); }
+  20%, 55% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotateX(0); }
+  83%, 100% { opacity: 0; transform: translate(-50%, -58%) scale(1.08) rotateX(-8deg); }
+}
+
+@keyframes nysh-letter {
+  0% { opacity: 0; transform: translate3d(0, 45px, -180px) rotateY(-72deg) rotateX(16deg); }
+  20%, 70% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0) rotateX(0); }
+  100% { opacity: 0; transform: translate3d(0, -22px, 80px) rotateY(14deg) scale(1.04); }
+}
+
+@keyframes nysh-rule {
+  to { width: min(44vw, 430px); }
+}
+
+@keyframes nysh-caption {
+  18%, 72% { opacity: 1; transform: translateY(0); }
+  0%, 100% { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes nysh-portrait {
+  0% { opacity: 0; transform: translate3d(50px, 12px, -150px) rotateY(-7deg) scale(0.98); }
+  19%, 76% { opacity: 0.92; transform: translate3d(0, 0, 0) rotateY(0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-12px, -8px, 55px) scale(1.025); }
+}
+
+@keyframes nysh-community {
+  0%, 6% { opacity: 0; transform: translate3d(-24px, 8px, -90px) rotateY(8deg); }
+  18%, 72% { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0); }
+  100% { opacity: 0; transform: translate3d(18px, -12px, 60px); }
+}
+
+@keyframes nysh-signature {
+  18%, 76% { opacity: 0.72; }
+  0%, 100% { opacity: 0; }
+}
+
+@keyframes nysh-glitch {
+  0%, 30%, 70%, 100% { opacity: 0; transform: translateX(0); }
+  35% { opacity: 0.8; transform: translateX(3px); }
+  45% { opacity: 0.25; transform: translateX(-2px); }
+  55% { opacity: 0.65; transform: translateX(1px); }
+}
+
+@media (max-width: 800px) {
+  .nysh-home__hero {
+    padding-top: 3rem;
+  }
+
+  .nysh-home__hero .coin-container {
+    width: 148px;
+    height: 148px;
+  }
+
+  .nysh-home__community-photo {
+    height: clamp(210px, 46vw, 330px);
+  }
+
+  .nysh-intro__portrait {
+    top: 10%;
+    right: -4%;
+    width: 72vw;
+    height: 68%;
+  }
+
+  .nysh-intro__community {
+    top: 59%;
+    left: 5%;
+  }
+
+  .nysh-intro__community-word {
+    font-size: clamp(2.15rem, 10.1vw, 5.3rem);
+  }
+
+  .nysh-intro__signature {
+    bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .nysh-home__hero {
+    padding-inline: 1rem;
+  }
+
+  .nysh-home__eyebrow {
+    margin-bottom: 2rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+  }
+
+  .nysh-home__hero .coin-container {
+    width: 138px;
+    height: 138px;
+  }
+
+  .nysh-home__title {
+    font-size: clamp(1.75rem, 7.5vw, 2.4rem);
+  }
+
+  .nysh-home__actions {
+    gap: 0.55rem;
+  }
+
+  .nysh-home__actions > a {
+    min-height: 2.65rem;
+    padding-inline: 0.8rem;
+    font-size: 0.78rem;
+  }
+
+  .nysh-home__community {
+    width: calc(100% - 2rem);
+  }
+
+  .nysh-home__community-photo {
+    height: 220px;
+  }
+
+  .nysh-home__community-caption {
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+  }
+
+  .nysh-intro__nysh-word {
+    font-size: 23vw;
+  }
+
+  .nysh-intro__portrait {
+    top: 12%;
+    right: -18%;
+    width: 105vw;
+    height: 64%;
+  }
+
+  .nysh-intro__portrait::before {
+    background:
+      linear-gradient(90deg, #0d141d 0%, rgba(13, 20, 29, 0.18) 52%, transparent 100%),
+      linear-gradient(0deg, #0d141d 0%, transparent 42%, rgba(13, 20, 29, 0.12) 100%);
+  }
+
+  .nysh-intro__community {
+    top: 61%;
+    left: 0;
+    width: 100%;
+    justify-items: center;
+  }
+
+  .nysh-intro__community-word {
+    font-size: clamp(2rem, 10.4vw, 3.3rem);
+    letter-spacing: 0;
+  }
+
+  .nysh-intro__eyebrow {
+    font-size: 0.47rem;
+    letter-spacing: 0.16em;
+  }
+
+  .nysh-intro__tribute {
+    font-size: 0.43rem;
+    letter-spacing: 0.1em;
+  }
+
+  .nysh-intro__caption {
+    font-size: 0.49rem;
+    letter-spacing: 0.19em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nysh-home__actions > a,
+  .nysh-home__hero .coin-container,
+  .nysh-home__hero .coin,
+  .nysh-home__hero .coin-face::after {
+    animation: none;
+    transition: none;
+  }
+
+  .nysh-intro,
+  .nysh-intro *,
+  .nysh-home__actions > a {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
